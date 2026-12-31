@@ -5,15 +5,7 @@
 本仓库是 `go-sdk/app` 以及其整合的 `core`、`database` 和 `server` 的简易应用模板，提供
 Proto 驱动的用户、角色、权限 API，以及额外的文件上传和头像替换 HTTP 接口。
 
-## 修改前检查
-
-每次修改前必须依次阅读：
-
-1. `AGENTS.md`
-2. `PROJECT_MAP.md`
-3. `README.md`
-
-同时检查 `git status --short`，区分暂存区、工作区和未跟踪文件，不覆盖或混入无关修改。
+流程、授权、验证和 Git 遵循全局协作规范。修改前依次阅读本文件、[项目地图](PROJECT_MAP.md) 和 [README](README.md)，同步更新本次改动涉及的文档。
 
 ## 设计约束
 
@@ -38,15 +30,14 @@ Proto 驱动的用户、角色、权限 API，以及额外的文件上传和头�
 
 ## 代码规范
 
-- 遵循现有包结构，优先局部修改，不引入无明确收益的抽象和依赖。
 - 注释和维护文档使用简体中文，只说明最终设计意图和关键约束。
 - 错误创建和包装优先使用 `core/errx`；日志和错误文本遵循现有英文风格。
 - 非空结构体字面量的字段各占一行；`WithErrorCode` 与基础错误保持在同一行。
-- 修改 Proto 后执行 `make generate`，并提交对应的 `pb/` 和 `openapi/` 生成结果。
+- 修改 Proto 后，获准生成并整理依赖时使用 `make generate`。它会移除 `gen/`、替换 `pb/` 和 `openapi/` 并整理 `pb` 依赖。获准提交时一并包含对应生成结果。
 
 ## 验证边界
 
-- 修改后执行 `make lint`、`make build`、`git diff --check`，并检查最终工作区状态。
+- 仅格式化改动文件。确认可离线执行后，在根模块和 `pb/` 分别用 `golangci-lint run --timeout 5m` 检查，按需用 `go build -mod=readonly ./...` 纯编译。
+- `make lint` 会整理两个模块的依赖，`make build` 会写入 `bin/`。仅在获准整理依赖或生成制品时使用对应目标。
 - 未经明确授权，不运行单元、集成、端到端或冒烟测试，不启动应用或 PostgreSQL。
 - 编译和 Compose 配置解析不代表数据库迁移、鉴权、网络或文件持久化已经过运行时验证。
-- 不执行部署、发布、上传、`git push`；只有用户明确要求时才创建本地提交。
